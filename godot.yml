@@ -1,0 +1,24 @@
+name: Build 3D APK
+on: [push, workflow_dispatch]
+jobs:
+  godot:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          command -v unzip || (apt-get update && apt-get install -y unzip)
+          unzip -o "$(ls *.zip | sort -V | tail -1)" -d project
+      - name: Export APK
+        run: |
+          mkdir -p ~/.config ~/.local/share/godot/export_templates build
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          godot --headless --path project/godot --import || true
+          godot --headless --path project/godot --export-debug Android "$PWD/build/academy3d.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Academy-3D-APK
+          path: build/academy3d.apk
