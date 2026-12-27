@@ -1,20 +1,30 @@
 name: Build APK
 on: [push, workflow_dispatch]
+
 jobs:
-  apk:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o '*.zip'
+
+      - name: Unzip project
+        run: |
+          unzip -o Downloader.zip -d project
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-      - run: gradle assembleDebug --no-daemon
+          gradle-version: '8.7'
+
+      - name: Build
+        working-directory: project
+        run: gradle assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
-          name: YousefDagishAcademy-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Downloader-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
